@@ -57,13 +57,32 @@ const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 scene.add(new THREE.HemisphereLight(0xd9edff,0x4d493b,1.5));
 const sun=new THREE.DirectionalLight(0xffe1b5,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function makeRockNormalTexture(size=128){
+ const data=new Uint8Array(size*size*4);
+ const height=(x,y)=>{
+  const a=Math.sin(x*.19+Math.sin(y*.11)*2.1)*Math.cos(y*.16-x*.07);
+  const b=Math.sin(x*.47+y*.31)*Math.cos(y*.39-x*.22);
+  const crack=Math.pow(Math.max(0,Math.sin(x*.085+y*.12)*Math.sin(y*.073-x*.09)),18);
+  return a*.42+b*.18-crack*.42;
+ };
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=height(x+1,y)-height(x-1,y),dy=height(x,y+1)-height(x,y-1);
+  let nx=-dx*2.8,ny=-dy*2.8,nz=1.0,l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
+  const i=(y*size+x)*4;data[i]=(nx*.5+.5)*255;data[i+1]=(ny*.5+.5)*255;data[i+2]=(nz*.5+.5)*255;data[i+3]=255;
+ }
+ const tex=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(2,2);tex.needsUpdate=true;return tex;
+}
+const rockNormalMap=makeRockNormalTexture();
+const rockMaterial=new THREE.MeshStandardMaterial({color:0x887b68,roughness:.96,normalMap:rockNormalMap,normalScale:new THREE.Vector2(1.8,1.8)});
+
 const asphalt=mat(0x30363a,.96), dirt=mat(0x88765a), grass=mat(0x526b43), white=mat(0xe8e6d9), blue=mat(0x075ac7,.32,.55), glass=mat(0x152b3d,.2,.25), tire=mat(0x101216), chrome=mat(0xbac8d0,.25,.8);
 function box(w,h,d,material,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.13;ground.receiveShadow=true;scene.add(ground);
 box(15,.08,600,asphalt,0,-.04,0);
 for(let z=-290;z<300;z+=9)box(.16,.025,4.5,white,0,.02,z);
 for(let x of [-7.3,7.3])box(.18,.13,600,white,x,.02,0);
-for(let i=0;i<260;i++){let z=(Math.random()-.5)*560,x=(Math.random()<.5?-1:1)*(10+Math.random()*48),s=.4+Math.random()*2;let rock=box(s,.3+Math.random()*1.1,s*1.5,i%3?dirt:grass,x,-.02,z);rock.rotation.y=Math.random()*3;}
+for(let i=0;i<260;i++){let z=(Math.random()-.5)*560,x=(Math.random()<.5?-1:1)*(10+Math.random()*48),s=.4+Math.random()*2;let rock=box(s,.3+Math.random()*1.1,s*1.5,i%3?rockMaterial:grass,x,-.02,z);rock.rotation.y=Math.random()*3;}
 function tree(x,z){let g=new THREE.Group();scene.add(g);box(.38,2,.38,mat(0x5a3924),0,1,0,g);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.5,3,7),mat(0x315b39));crown.position.y=3;crown.castShadow=true;g.add(crown);g.position.set(x,0,z)}
 for(let z=-260;z<270;z+=13){tree(-12-Math.random()*8,z+Math.random()*5);tree(12+Math.random()*8,z+Math.random()*5)}
 for(let i=0;i<18;i++){let h=12+Math.random()*24;let hill=new THREE.Mesh(new THREE.ConeGeometry(24+Math.random()*22,h,7),mat(0x71836d));hill.position.set((i%2?1:-1)*(65+Math.random()*75),h/2-1,(Math.floor(i/2)-4)*65);scene.add(hill)}
