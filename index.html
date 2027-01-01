@@ -161,7 +161,7 @@ bodyShape.moveTo(-2.12,.62);bodyShape.lineTo(-2.12,1.22);bodyShape.quadraticCurv
 const bodyGeo=new THREE.ExtrudeGeometry(bodyShape,{depth:1.92,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.09,bevelThickness:.07,curveSegments:12});
 bodyGeo.translate(0,0,-.96);const body=new THREE.Mesh(bodyGeo,paint);body.castShadow=true;body.receiveShadow=true;car.add(body);
 // Cabin with sloped windscreen and rear window.
-const cabinShape=new THREE.Shape();cabinShape.moveTo(-1.35,1.42);cabinShape.lineTo(-.92,2.22);cabinShape.quadraticCurveTo(-.82,2.3,-.65,2.3);cabinShape.lineTo(.88,2.3);cabinShape.quadraticCurveTo(1.02,2.27,1.12,2.12);cabinShape.lineTo(1.55,1.42);cabinShape.close();
+const cabinShape=new THREE.Shape();cabinShape.moveTo(-1.35,1.42);cabinShape.lineTo(-.92,2.22);cabinShape.quadraticCurveTo(-.82,2.3,-.65,2.3);cabinShape.lineTo(.88,2.3);cabinShape.quadraticCurveTo(1.02,2.27,1.12,2.12);cabinShape.lineTo(1.55,1.42);cabinShape.closePath();
 const cabinGeo=new THREE.ExtrudeGeometry(cabinShape,{depth:1.68,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.04,curveSegments:12});cabinGeo.translate(0,0,-.84);
 const cabin=new THREE.Mesh(cabinGeo,paint);cabin.castShadow=true;car.add(cabin);
 const windowMat=mat(0x183246,.18,.28);
