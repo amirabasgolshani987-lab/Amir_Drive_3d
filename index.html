@@ -40,7 +40,7 @@ button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 3
  <div class="panel" style="text-align:right">سرعت<br><span id="speed">0 km/h</span><br><button id="settingsBtn">⚙ تنظیمات</button></div>
 </div>
 <div id="help" class="panel">W / ↑ گاز　 S / ↓ ترمز　 A,D / ←,→ فرمان　 Space ترمز دستی　 C دوربین　 E پیاده/سوار</div>
-<div id="device"><div class="box"><h1>انتخاب دستگاه</h1><p>با چه دستگاهی می‌خواهی رانندگی کنی؟</p><div class="choices"><button class="choice" data-device="pc"><span>⌨️</span>PC</button><button class="choice" data-device="mobile"><span>📱</span>Mobile</button><button class="choice" data-device="ps"><span>🎮</span>PS</button></div></div></div>
+<div id="device"><div class="box"><h1>انتخاب دستگاه</h1><p>با چه دستگاهی می‌خواهی رانندگی کنی؟</p><div class="choices"><button class="choice" data-device="pc" onclick="window.__selectedDeviceMode='pc';document.getElementById('device').style.display='none';document.getElementById('start').style.display='grid';"><span>⌨️</span>PC</button><button class="choice" data-device="mobile" onclick="window.__selectedDeviceMode='mobile';document.getElementById('device').style.display='none';document.getElementById('start').style.display='grid';document.getElementById('touch').style.display='flex';"><span>📱</span>Mobile</button><button class="choice" data-device="ps" onclick="window.__selectedDeviceMode='ps';document.getElementById('device').style.display='none';document.getElementById('start').style.display='grid';"><span>🎮</span>PS</button></div></div></div>
 <script>
 /* Keep the device menu responsive even if the 3D engine fails to load. */
 document.addEventListener('click',function(event){
@@ -60,7 +60,7 @@ document.addEventListener('click',function(event){
 </script>
 <div id="settings"><div class="box"><h1>تنظیمات</h1><label>کیفیت گرافیک<select id="quality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><label>صدای بازی <input id="soundVol" type="range" min="0" max="100" value="60"></label><label>صدای موسیقی <input id="musicVol" type="range" min="0" max="100" value="30"></label><button id="closeSettings">بازگشت</button></div></div>
 <div id="touch"><div class="touchgroup"><button class="touchbtn" data-key="a">◀</button><button class="touchbtn" data-key="d">▶</button></div><div class="touchgroup"><button class="touchbtn" data-key="s">▼</button><button class="touchbtn wide" data-key="w">▲</button></div></div>
-<div id="start"><div class="box"><h1>AMIR DRIVE 3D</h1><p>با پیکان آبی وارد جاده شو!<br>نسخه‌ی اول بازی سه‌بعدی رانندگی</p><button id="go">شروع رانندگی</button></div></div>
+<div id="start"><div class="box"><h1>AMIR DRIVE 3D</h1><p>با پیکان آبی وارد جاده شو!<br>نسخه‌ی اول بازی سه‌بعدی رانندگی</p><button id="go" onclick="document.getElementById('start').style.display='none';document.getElementById('touch').style.display=window.__selectedDeviceMode==='mobile'?'flex':'none';">شروع رانندگی</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/Pass.js"></script>
