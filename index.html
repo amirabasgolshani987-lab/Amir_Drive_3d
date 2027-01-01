@@ -10,13 +10,13 @@
 #hud{position:fixed;inset:14px 14px auto 14px;display:flex;justify-content:space-between;pointer-events:none;gap:10px}
 .panel{background:#07111dcc;border:1px solid #ffffff35;border-radius:12px;padding:10px 14px;backdrop-filter:blur(8px);font-size:13px;line-height:1.8}
 #help{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);text-align:center;max-width:94%;white-space:normal}
-#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#06101aaa,#07101ddd)}
+#start{position:fixed;inset:0;display:none;place-items:center;background:linear-gradient(#06101aaa,#07101ddd)}
 #start .box{width:min(440px,90vw);padding:26px;text-align:center;background:#101d2aee;border:1px solid #ffffff30;border-radius:20px;box-shadow:0 20px 70px #0009}
 h1{margin:0 0 8px;font-size:30px;color:#72c9ff}p{color:#c5d4df;line-height:1.8;font-size:14px}
 button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 30px;font-size:17px;font-weight:bold;cursor:pointer}
 #speed{font-size:22px;font-weight:bold;color:#80d5ff}
 
-#device{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(#071321e8,#03070bee)}
+#device{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:linear-gradient(#071321e8,#03070bee)}
 #device .box,#settings .box{width:min(460px,92vw);padding:24px;background:#101d2a;border:1px solid #ffffff35;border-radius:20px;text-align:center}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
 .choice{padding:14px 5px;background:#1b3044;border:1px solid #ffffff30;border-radius:14px;color:white;font-weight:bold}
@@ -26,7 +26,7 @@ button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 3
 #settings input,#settings select{width:100%;margin-top:8px}
 #settings button{margin:8px}
 #settingsBtn{pointer-events:auto;padding:7px 12px;font-size:12px}
-#touch{display:none;position:fixed;inset:auto 18px 85px;z-index:10;justify-content:space-between;pointer-events:none}
+#touch{display:flex;position:fixed;inset:auto 18px 85px;z-index:10;justify-content:space-between;pointer-events:none}
 .touchgroup{display:flex;gap:10px;align-items:end}
 .touchbtn{pointer-events:auto;width:64px;height:64px;border-radius:50%;padding:0;background:#07111dcc;border:2px solid #ffffff80;font-size:22px;touch-action:none}
 .touchbtn.wide{width:78px;height:78px}
@@ -290,7 +290,7 @@ for(let z=-230;z<250;z+=42){for(let side of [-1,1]){let x=side*9.5;box(.16,5,.16
  for(let i=0;i<54;i++)makeRoadsideProp(i%2?1:-1,-80-i*22,i);
 
 
-let speed=0,heading=0,walk=false,camMode=0,started=false,deviceMode=window.__selectedDeviceMode||'pc';
+let speed=0,heading=0,walk=false,camMode=0,started=true,deviceMode='mobile';
 const speedStreaks=[];
 const streakMat=new THREE.MeshBasicMaterial({color:0xd8eaff,transparent:true,opacity:.12,depthWrite:false});
 for(let i=0;i<24;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.025,.025,2.8+Math.random()*3.5),streakMat);s.position.set((Math.random()-.5)*13,.18+Math.random()*.5,-80+Math.random()*160);scene.add(s);speedStreaks.push(s)}
