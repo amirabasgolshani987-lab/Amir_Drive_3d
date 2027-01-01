@@ -34,6 +34,17 @@ button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 3
 </style>
 </head>
 <body>
+<div id="bootError" style="display:none;position:fixed;z-index:9999;inset:0;background:#111;color:#fff;padding:24px;font:16px Tahoma;direction:rtl;overflow:auto"><h2>خطای اجرای بازی</h2><p id="bootErrorText"></p><p>این پیام را برای امیر بفرست.</p></div>
+<script>
+window.addEventListener('error',function(e){
+ const box=document.getElementById('bootError'),msg=document.getElementById('bootErrorText');
+ if(box&&msg){box.style.display='block';msg.textContent=(e.message||'خطای ناشناخته')+' | '+(e.filename||'')+':'+(e.lineno||'');}
+});
+window.addEventListener('unhandledrejection',function(e){
+ const box=document.getElementById('bootError'),msg=document.getElementById('bootErrorText');
+ if(box&&msg){box.style.display='block';msg.textContent='خطای بارگذاری: '+String(e.reason);}
+});
+</script>
 <canvas id="game"></canvas>
 <div id="hud">
  <div class="panel">AMIR DRIVE 3D<br><span id="status">آماده حرکت</span></div>
