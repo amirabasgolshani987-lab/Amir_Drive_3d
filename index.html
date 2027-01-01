@@ -41,6 +41,23 @@ button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 3
 </div>
 <div id="help" class="panel">W / ↑ گاز　 S / ↓ ترمز　 A,D / ←,→ فرمان　 Space ترمز دستی　 C دوربین　 E پیاده/سوار</div>
 <div id="device"><div class="box"><h1>انتخاب دستگاه</h1><p>با چه دستگاهی می‌خواهی رانندگی کنی؟</p><div class="choices"><button class="choice" data-device="pc"><span>⌨️</span>PC</button><button class="choice" data-device="mobile"><span>📱</span>Mobile</button><button class="choice" data-device="ps"><span>🎮</span>PS</button></div></div></div>
+<script>
+/* Keep the device menu responsive even if the 3D engine fails to load. */
+document.addEventListener('click',function(event){
+ const button=event.target.closest('[data-device]');
+ if(!button)return;
+ const mode=button.getAttribute('data-device');
+ window.__selectedDeviceMode=mode;
+ const menu=document.getElementById('device');
+ const start=document.getElementById('start');
+ const touch=document.getElementById('touch');
+ if(menu)menu.style.display='none';
+ if(start)start.style.display='grid';
+ if(touch)touch.style.display=mode==='mobile'?'flex':'none';
+ const status=document.getElementById('status');
+ if(status)status.textContent=mode==='mobile'?'کنترل لمسی':mode==='ps'?'حالت دسته / کیبورد':'کنترل کیبورد';
+});
+</script>
 <div id="settings"><div class="box"><h1>تنظیمات</h1><label>کیفیت گرافیک<select id="quality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><label>صدای بازی <input id="soundVol" type="range" min="0" max="100" value="60"></label><label>صدای موسیقی <input id="musicVol" type="range" min="0" max="100" value="30"></label><button id="closeSettings">بازگشت</button></div></div>
 <div id="touch"><div class="touchgroup"><button class="touchbtn" data-key="a">◀</button><button class="touchbtn" data-key="d">▶</button></div><div class="touchgroup"><button class="touchbtn" data-key="s">▼</button><button class="touchbtn wide" data-key="w">▲</button></div></div>
 <div id="start"><div class="box"><h1>AMIR DRIVE 3D</h1><p>با پیکان آبی وارد جاده شو!<br>نسخه‌ی اول بازی سه‌بعدی رانندگی</p><button id="go">شروع رانندگی</button></div></div>
@@ -273,7 +290,7 @@ for(let z=-230;z<250;z+=42){for(let side of [-1,1]){let x=side*9.5;box(.16,5,.16
  for(let i=0;i<54;i++)makeRoadsideProp(i%2?1:-1,-80-i*22,i);
 
 
-let speed=0,heading=0,walk=false,camMode=0,started=false,deviceMode='pc';
+let speed=0,heading=0,walk=false,camMode=0,started=false,deviceMode=window.__selectedDeviceMode||'pc';
 const speedStreaks=[];
 const streakMat=new THREE.MeshBasicMaterial({color:0xd8eaff,transparent:true,opacity:.12,depthWrite:false});
 for(let i=0;i<24;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.025,.025,2.8+Math.random()*3.5),streakMat);s.position.set((Math.random()-.5)*13,.18+Math.random()*.5,-80+Math.random()*160);scene.add(s);speedStreaks.push(s)}
