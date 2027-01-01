@@ -52,10 +52,10 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ac8e5); scene.fog=new THREE.Fog(0x9ac8e5,75,250);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xd98b62); scene.fog=new THREE.Fog(0xc98a70,95,280);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-scene.add(new THREE.HemisphereLight(0xd9edff,0x4d493b,1.5));
-const sun=new THREE.DirectionalLight(0xffe1b5,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffd8b8,0x34302d,1.05));
+const sun=new THREE.DirectionalLight(0xffb477,2.0);sun.position.set(-48,13,38);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-0.00025;sun.shadow.radius=5;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function makeRockNormalTexture(size=128){
  const data=new Uint8Array(size*size*4);
@@ -80,6 +80,24 @@ const asphalt=mat(0x30363a,.96), dirt=mat(0x88765a), grass=mat(0x526b43), white=
 function box(w,h,d,material,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.13;ground.receiveShadow=true;scene.add(ground);
 box(15,.08,600,asphalt,0,-.04,0);
+function makeRoadSurfaceMaps(size=512){
+ const color=new Uint8Array(size*size*4),rough=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const n=Math.sin(x*.071+Math.sin(y*.033)*2)*Math.cos(y*.049-x*.021);
+  const puddle=Math.max(0,Math.sin(x*.021+y*.013)*Math.cos(y*.017-x*.009)-.58);
+  const wet=Math.min(1,puddle*3.5);
+  const grain=(n+1)*5;
+  const i=(y*size+x)*4;
+  const shade=1-wet*.28;
+  color[i]=Math.round((48+grain)*shade);color[i+1]=Math.round((54+grain)*shade);color[i+2]=Math.round((59+grain)*shade);color[i+3]=255;
+  const rv=Math.round(238-wet*190);rough[i]=rough[i+1]=rough[i+2]=rv;rough[i+3]=255;
+ }
+ const make=(data)=>{const t=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,8);t.needsUpdate=true;return t};
+ return {color:make(color),roughness:make(rough)};
+}
+const roadMaps=makeRoadSurfaceMaps();
+const roadSurface=new THREE.Mesh(new THREE.PlaneGeometry(14.9,600),new THREE.MeshStandardMaterial({map:roadMaps.color,roughnessMap:roadMaps.roughness,roughness:1,metalness:.08}));
+roadSurface.rotation.x=-Math.PI/2;roadSurface.position.set(0,.006,0);roadSurface.receiveShadow=true;scene.add(roadSurface);
 for(let z=-290;z<300;z+=9)box(.16,.025,4.5,white,0,.02,z);
 for(let x of [-7.3,7.3])box(.18,.13,600,white,x,.02,0);
 for(let i=0;i<260;i++){let z=(Math.random()-.5)*560,x=(Math.random()<.5?-1:1)*(10+Math.random()*48),s=.4+Math.random()*2;let rock=box(s,.3+Math.random()*1.1,s*1.5,i%3?rockMaterial:grass,x,-.02,z);rock.rotation.y=Math.random()*3;}
@@ -87,6 +105,11 @@ function tree(x,z){let g=new THREE.Group();scene.add(g);box(.38,2,.38,mat(0x5a39
 for(let z=-260;z<270;z+=13){tree(-12-Math.random()*8,z+Math.random()*5);tree(12+Math.random()*8,z+Math.random()*5)}
 for(let i=0;i<18;i++){let h=12+Math.random()*24;let hill=new THREE.Mesh(new THREE.ConeGeometry(24+Math.random()*22,h,7),mat(0x71836d));hill.position.set((i%2?1:-1)*(65+Math.random()*75),h/2-1,(Math.floor(i/2)-4)*65);scene.add(hill)}
 const car=new THREE.Group();scene.add(car);
+// Soft contact-occlusion patches ground the chassis and wheels visually.
+const aoMat=new THREE.MeshBasicMaterial({color:0x080b10,transparent:true,opacity:.24,depthWrite:false});
+const carAO=new THREE.Mesh(new THREE.CircleGeometry(1,40),aoMat);carAO.rotation.x=-Math.PI/2;carAO.scale.set(1.55,2.55,1);carAO.position.y=.012;car.add(carAO);
+const wheelAOmat=new THREE.MeshBasicMaterial({color:0x080a0d,transparent:true,opacity:.2,depthWrite:false});
+for(const x of [-.99,.99])for(const z of [-1.35,1.35]){const a=new THREE.Mesh(new THREE.CircleGeometry(.48,24),wheelAOmat);a.rotation.x=-Math.PI/2;a.position.set(x,.015,z);car.add(a);}
 box(2.15,.58,4.25,blue,0,.95,0,car);box(1.95,.72,2.05,blue,0,1.55,-.12,car);box(1.78,.5,1.85,glass,0,1.58,-.13,car);
 box(2.12,.16,.12,chrome,0,.9,2.13,car);box(2.12,.16,.12,chrome,0,.9,-2.13,car);
 for(let x of [-.99,.99])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.24,20),tire);w.rotation.z=Math.PI/2;w.position.set(x,.55,z);w.castShadow=true;car.add(w);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.25,16),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);car.add(hub);}
