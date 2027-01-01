@@ -38,7 +38,7 @@ button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 3
 <script>
 window.addEventListener('error',function(e){
  const box=document.getElementById('bootError'),msg=document.getElementById('bootErrorText');
- if(box&&msg){box.style.display='block';msg.textContent=(e.message||'خطای ناشناخته')+' | '+(e.filename||'')+':'+(e.lineno||'');}
+ if(box&&msg){box.style.display='block';msg.textContent=(e.message||'خطای ناشناخته')+' | '+(e.filename||'فایل نامشخص')+':'+(e.lineno||0)+(e.error&&e.error.stack?'\\n'+e.error.stack:'')+' | THREE='+(typeof THREE);}
 });
 window.addEventListener('unhandledrejection',function(e){
  const box=document.getElementById('bootError'),msg=document.getElementById('bootErrorText');
@@ -72,14 +72,14 @@ document.addEventListener('click',function(event){
 <div id="settings"><div class="box"><h1>تنظیمات</h1><label>کیفیت گرافیک<select id="quality"><option value="720p">720p روان</option><option value="1080p" selected>1080p</option><option value="4k">4K</option></select></label><label>صدای بازی <input id="soundVol" type="range" min="0" max="100" value="60"></label><label>صدای موسیقی <input id="musicVol" type="range" min="0" max="100" value="30"></label><button id="closeSettings">بازگشت</button></div></div>
 <div id="touch"><div class="touchgroup"><button class="touchbtn" data-key="a">◀</button><button class="touchbtn" data-key="d">▶</button></div><div class="touchgroup"><button class="touchbtn" data-key="s">▼</button><button class="touchbtn wide" data-key="w">▲</button></div></div>
 <div id="start"><div class="box"><h1>AMIR DRIVE 3D</h1><p>با پیکان آبی وارد جاده شو!<br>نسخه‌ی اول بازی سه‌بعدی رانندگی</p><button id="go" onclick="document.getElementById('start').style.display='none';document.getElementById('touch').style.display=window.__selectedDeviceMode==='mobile'?'flex':'none';">شروع رانندگی</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/Pass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/Pass.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 (() => {
 const canvas=document.getElementById('game');
