@@ -55,13 +55,13 @@ button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 3
 (() => {
 const canvas=document.getElementById('game');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2.5)); renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xd98b62); scene.fog=new THREE.Fog(0xc98a70,95,280);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 scene.add(new THREE.HemisphereLight(0xffd8b8,0x34302d,1.05));
-const sun=new THREE.DirectionalLight(0xffb477,2.0);sun.position.set(-48,13,38);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-0.00025;sun.shadow.radius=5;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffb477,2.0);sun.position.set(-48,13,38);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-0.00025;sun.shadow.radius=5;scene.add(sun);
 
 const composer=new THREE.EffectComposer(renderer);
 composer.addPass(new THREE.RenderPass(scene,camera));
@@ -160,7 +160,65 @@ if(THREE.Reflector){
   puddle.rotation.x=-Math.PI/2;puddle.position.set((Math.random()-.5)*9,.014,-190+i*58);scene.add(puddle);
  }
 }
-// Stylized volumetric mountain haze and warm sun shafts.
+
+// Roadside artist billboards, spaced like kilometre markers along the route.
+function makePosterTexture(name,photoUrl,bg){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=320;
+ const ctx=cv.getContext('2d');
+ const drawFallback=()=>{const g=ctx.createLinearGradient(0,0,512,320);g.addColorStop(0,bg);g.addColorStop(1,'#101522');ctx.fillStyle=g;ctx.fillRect(0,0,512,320);ctx.fillStyle='#ffffff';ctx.font='bold 52px Tahoma';ctx.textAlign='center';ctx.fillText(name,256,275);ctx.font='bold 20px Tahoma';ctx.fillText('AMIR DRIVE • MUSIC BILLBOARD',256,38)};
+ drawFallback();
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{ctx.drawImage(img,0,0,512,320);ctx.fillStyle='#07101dcc';ctx.fillRect(0,250,512,70);ctx.fillStyle='#fff';ctx.font='bold 48px Tahoma';ctx.textAlign='center';ctx.fillText(name,256,300);tex.needsUpdate=true};img.onerror=()=>{tex.needsUpdate=true};img.src=photoUrl;
+ return tex;
+}
+const artistPosters=[
+ {name:'AMIR TATALOO',url:'https://www.navahang.com/images/2023/11/Amir-Tataloo.jpg',bg:'#7d3154'},
+ {name:'REZA PISHRO',url:'https://ramin-rx7.github.io/RadioJavan-DL/RJDL_files/Artists/Pishro.jpg',bg:'#29394a'}
+];
+function makeBillboard(z,side,index){
+ const group=new THREE.Group();scene.add(group);group.position.set(side*13,0,z);
+ box(.22,5,.22,chrome,0,2.5,0,group);
+ box(5.8,3.65,.22,mat(0x151a20,.6),0,5.05,0,group);
+ const tex=makePosterTexture(artistPosters[index%2].name,artistPosters[index%2].url,artistPosters[index%2].bg);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(5.45,3.25),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+ face.position.set(0,5.05,.125);group.add(face);
+ box(6.2,.18,.45,mat(0x252b32),0,3.15,0,group);
+}
+for(let z=-275,i=0;z<280;z+=88,i++){makeBillboard(z,i%2?1:-1,i%2)}
+// Small neighbourhood streets branching away from the highway.
+function sideStreet(z,side){
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(19,34),asphalt);road.rotation.x=-Math.PI/2;road.position.set(side*16,.012,z);scene.add(road);
+ for(let k=0;k<2;k++){const x=side*(27+k*9);const h=5+Math.random()*7;box(7,h,9,mat([0xb7a18b,0x9babb1,0xc1b69e][k]),x,h/2,z+(k?8:-7));box(7.2,.25,9.2,mat(0x574638),x,h+.1,z+(k?8:-7));}
+ const sign=box(3,.8,.12,mat(0x176b4a),side*8,2.3,z+13);sign.rotation.y=side*Math.PI/2;
+}
+sideStreet(-190,-1);sideStreet(-45,1);sideStreet(115,-1);sideStreet(225,1);
+// Toll plaza with booths, canopy, lane dividers and illuminated signs.
+const tollZ=-125;
+box(19,.65,4,mat(0x454b50),0,6,tollZ);
+for(let x of [-6.3,0,6.3]){
+ box(.22,5,.22,chrome,x,3.2,tollZ);
+ box(4.8,2.8,4.2,mat(0xd4d0c4),x,1.45,tollZ);
+ box(4.9,.22,4.3,mat(0x3c4248),x,2.95,tollZ);
+ box(3.4,.16,.12,mat(0x168c55),x,2.3,tollZ-2.16);
+ box(3.6,.35,.12,mat(0xf4e8c8),x,5.25,tollZ-2.05);
+}
+for(let x of [-9.5,-3.2,3.2,9.5]){box(.35,.35,4.2,mat(0xf2e8cf),x,.25,tollZ-5);box(2.7,.14,.18,mat(0xe3d7bc),x+1.2,2.2,tollZ-3.2)}
+// Parked roadside police cruiser and flashing roof beacons.
+function makePoliceCar(x,z){
+ const p=new THREE.Group();scene.add(p);p.position.set(x,0,z);
+ box(2.1,.72,4.3,mat(0xe9edf0,.4),0,.85,0,p);
+ box(1.92,.72,2.1,mat(0x15263a,.35),0,1.42,-.05,p);
+ box(2.12,.18,1.25,mat(0x101820),0,1.16,.25,p);
+ for(let wx of [-1,1])for(let wz of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,20),tire);w.rotation.z=Math.PI/2;w.position.set(wx,.48,wz);p.add(w)}
+ box(.85,.12,.28,mat(0x20252a),0,1.88,0,p);
+ const red=new THREE.Mesh(new THREE.BoxGeometry(.34,.15,.22),new THREE.MeshBasicMaterial({color:0xff172a}));red.position.set(-.22,2,0);p.add(red);
+ const blueLight=new THREE.Mesh(new THREE.BoxGeometry(.34,.15,.22),new THREE.MeshBasicMaterial({color:0x168bff}));blueLight.position.set(.22,2,0);p.add(blueLight);
+ const lamps=[red,blueLight];setInterval(()=>{lamps[0].visible=!lamps[0].visible;lamps[1].visible=!lamps[1].visible},420);
+ const label=box(1.15,.25,.04,mat(0x172d4b),0,1.05,2.17,p);
+ return p;
+}
+makePoliceCar(-11.5,-75);makePoliceCar(11.5,175);
+\n// Stylized volumetric mountain haze and warm sun shafts.
 const hazeMat=new THREE.MeshBasicMaterial({color:0xe8b18d,transparent:true,opacity:.075,depthWrite:false,side:THREE.DoubleSide});
 for(let i=0;i<10;i++){const h=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),hazeMat);h.scale.set(22+Math.random()*24,5+Math.random()*7,20+Math.random()*18);h.position.set((i%2?1:-1)*(75+Math.random()*35),9+Math.random()*12,(Math.floor(i/2)-2)*65);scene.add(h)}
 const rayMat=new THREE.MeshBasicMaterial({color:0xffc18b,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide});
@@ -176,7 +234,7 @@ document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{deviceMode=
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
 document.getElementById('settingsBtn').onclick=()=>document.getElementById('settings').style.display='grid';
 document.getElementById('closeSettings').onclick=()=>document.getElementById('settings').style.display='none';
-document.getElementById('quality').onchange=e=>{const q=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,q==='low'?0.7:q==='medium'?1:q==='high'?1.5:2));sun.castShadow=q==='high'||q==='ultra';renderer.shadowMap.enabled=sun.castShadow;renderer.setSize(innerWidth,innerHeight)};
+document.getElementById('quality').onchange=e=>{const q=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,q==='low'?0.8:q==='medium'?1.25:q==='high'?1.8:2.5));sun.castShadow=q==='high'||q==='ultra';renderer.shadowMap.enabled=sun.castShadow;renderer.setSize(innerWidth,innerHeight)};
 let soundLevel=.6,musicLevel=.3,audioCtx=null,engineGain=null,musicGain=null,engineOsc=null,musicOsc=null;
 document.getElementById('soundVol').oninput=e=>soundLevel=Number(e.target.value)/100;
 document.getElementById('musicVol').oninput=e=>{musicLevel=Number(e.target.value)/100;if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(musicLevel*.018,audioCtx.currentTime,.1)};
