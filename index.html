@@ -15,15 +15,34 @@
 h1{margin:0 0 8px;font-size:30px;color:#72c9ff}p{color:#c5d4df;line-height:1.8;font-size:14px}
 button{border:0;border-radius:12px;background:#168de0;color:white;padding:13px 30px;font-size:17px;font-weight:bold;cursor:pointer}
 #speed{font-size:22px;font-weight:bold;color:#80d5ff}
+
+#device{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(#071321e8,#03070bee)}
+#device .box,#settings .box{width:min(460px,92vw);padding:24px;background:#101d2a;border:1px solid #ffffff35;border-radius:20px;text-align:center}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.choice{padding:14px 5px;background:#1b3044;border:1px solid #ffffff30;border-radius:14px;color:white;font-weight:bold}
+.choice span{display:block;font-size:28px;margin-bottom:8px}
+#settings{display:none;position:fixed;inset:0;z-index:30;place-items:center;background:#000b}
+#settings label{display:block;text-align:left;margin:15px 0;color:#d8e7f3}
+#settings input,#settings select{width:100%;margin-top:8px}
+#settings button{margin:8px}
+#settingsBtn{pointer-events:auto;padding:7px 12px;font-size:12px}
+#touch{display:none;position:fixed;inset:auto 18px 85px;z-index:10;justify-content:space-between;pointer-events:none}
+.touchgroup{display:flex;gap:10px;align-items:end}
+.touchbtn{pointer-events:auto;width:64px;height:64px;border-radius:50%;padding:0;background:#07111dcc;border:2px solid #ffffff80;font-size:22px;touch-action:none}
+.touchbtn.wide{width:78px;height:78px}
+@media(max-width:700px){#help{bottom:8px;font-size:10px}.panel{padding:7px 9px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
  <div class="panel">AMIR DRIVE 3D<br><span id="status">آماده حرکت</span></div>
- <div class="panel" style="text-align:right">سرعت<br><span id="speed">0 km/h</span></div>
+ <div class="panel" style="text-align:right">سرعت<br><span id="speed">0 km/h</span><br><button id="settingsBtn">⚙ تنظیمات</button></div>
 </div>
 <div id="help" class="panel">W / ↑ گاز　 S / ↓ ترمز　 A,D / ←,→ فرمان　 Space ترمز دستی　 C دوربین　 E پیاده/سوار</div>
+<div id="device"><div class="box"><h1>انتخاب دستگاه</h1><p>با چه دستگاهی می‌خواهی رانندگی کنی؟</p><div class="choices"><button class="choice" data-device="pc"><span>⌨️</span>PC</button><button class="choice" data-device="mobile"><span>📱</span>Mobile</button><button class="choice" data-device="ps"><span>🎮</span>PS</button></div></div></div>
+<div id="settings"><div class="box"><h1>تنظیمات</h1><label>کیفیت گرافیک<select id="quality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label><label>صدای بازی <input id="soundVol" type="range" min="0" max="100" value="60"></label><label>صدای موسیقی <input id="musicVol" type="range" min="0" max="100" value="30"></label><button id="closeSettings">بازگشت</button></div></div>
+<div id="touch"><div class="touchgroup"><button class="touchbtn" data-key="a">◀</button><button class="touchbtn" data-key="d">▶</button></div><div class="touchgroup"><button class="touchbtn" data-key="s">▼</button><button class="touchbtn wide" data-key="w">▲</button></div></div>
 <div id="start"><div class="box"><h1>AMIR DRIVE 3D</h1><p>با پیکان آبی وارد جاده شو!<br>نسخه‌ی اول بازی سه‌بعدی رانندگی</p><button id="go">شروع رانندگی</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -54,9 +73,18 @@ box(2.12,.16,.12,chrome,0,.9,2.13,car);box(2.12,.16,.12,chrome,0,.9,-2.13,car);
 for(let x of [-.99,.99])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.24,20),tire);w.rotation.z=Math.PI/2;w.position.set(x,.55,z);w.castShadow=true;car.add(w);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.25,16),chrome);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);car.add(hub);}
 for(let x of [-.72,.72]){box(.48,.22,.08,mat(0xffe6ad),x,1,2.18,car);box(.48,.2,.08,mat(0xd72a20),x,1,-2.18,car)}
 for(let z=-230;z<250;z+=42){for(let side of [-1,1]){let x=side*9.5;box(.16,5,.16,chrome,x,2.5,z);box(1.4,.14,.14,chrome,x-side*.55,4.9,z);box(.8,.12,.5,mat(0xffe8a0),x-side*.95,4.8,z);}if(Math.random()>.35){let x=(Math.random()<.5?-1:1)*(22+Math.random()*12);box(7,4+Math.random()*5,8,mat([0xb5a18a,0x9eaaad,0xb8b2a0][Math.floor(Math.random()*3)]),x,2,z+18);box(7.1,.3,8.1,mat(0x654b3b),x,4.2,z+18)}}
-let speed=0,heading=0,walk=false,camMode=0,started=false;
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='c')camMode=(camMode+1)%3;if(e.key.toLowerCase()==='e'&&started){walk=!walk;document.getElementById('status').textContent=walk?'پیاده‌روی':'داخل خودرو'}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function update(dt){if(!walk){if(keys.w||keys.arrowup)speed+=24*dt;else if(keys.s||keys.arrowdown)speed-=30*dt;else speed*=Math.pow(.985,dt*60);speed=Math.max(-10,Math.min(48,speed));if(keys[' '])speed*=Math.pow(.94,dt*60);let turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);heading+=turn*dt*(.9+Math.abs(speed)*.035)*Math.sign(speed||1);car.position.x-=Math.sin(heading)*speed*dt;car.position.z-=Math.cos(heading)*speed*dt;car.rotation.y=heading;car.position.x=Math.max(-5.3,Math.min(5.3,car.position.x));}else{speed=0;let move=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);heading+=turn*dt*1.8;car.position.x-=Math.sin(heading)*move*dt*8;car.position.z-=Math.cos(heading)*move*dt*8}let target,look;if(camMode===0){target=new THREE.Vector3(car.position.x+Math.sin(heading)*8,5.2,car.position.z+Math.cos(heading)*8);look=new THREE.Vector3(car.position.x,1,car.position.z-7)}else if(camMode===1){target=new THREE.Vector3(car.position.x+Math.sin(heading)*.1,2.6,car.position.z+Math.cos(heading)*.1);look=new THREE.Vector3(car.position.x-Math.sin(heading)*10,2.4,car.position.z-Math.cos(heading)*10)}else{target=new THREE.Vector3(car.position.x+Math.sin(heading)*13,10,car.position.z+Math.cos(heading)*13);look=car.position.clone()}camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(look);document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.1)+' km/h';}
+let speed=0,heading=0,walk=false,camMode=0,started=false,deviceMode='pc';
+const keys={};
+document.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{deviceMode=b.dataset.device;document.getElementById('device').style.display='none';document.getElementById('start').style.display='grid';document.getElementById('touch').style.display=deviceMode==='mobile'?'flex':'none';document.getElementById('status').textContent=deviceMode==='ps'?'حالت دسته / کیبورد':deviceMode==='mobile'?'کنترل لمسی':'کنترل کیبورد';});
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+document.getElementById('settingsBtn').onclick=()=>document.getElementById('settings').style.display='grid';
+document.getElementById('closeSettings').onclick=()=>document.getElementById('settings').style.display='none';
+document.getElementById('quality').onchange=e=>{const q=e.target.value;renderer.setPixelRatio(Math.min(devicePixelRatio,q==='low'?0.7:q==='medium'?1:q==='high'?1.5:2));sun.castShadow=q==='high'||q==='ultra';renderer.shadowMap.enabled=sun.castShadow;renderer.setSize(innerWidth,innerHeight)};
+let soundLevel=.6,musicLevel=.3;
+document.getElementById('soundVol').oninput=e=>soundLevel=Number(e.target.value)/100;
+document.getElementById('musicVol').oninput=e=>musicLevel=Number(e.target.value)/100;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='c')camMode=(camMode+1)%3;if(e.key.toLowerCase()==='e'&&started){walk=!walk;document.getElementById('status').textContent=walk?'پیاده‌روی':'داخل خودرو'}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function update(dt){if(deviceMode==='ps'&&navigator.getGamepads){const gp=navigator.getGamepads()[0];if(gp){keys.w=gp.buttons[7]?.pressed||gp.axes[1]<-.25;keys.s=gp.buttons[6]?.pressed||gp.axes[1]>.25;keys.a=gp.axes[0]<-.25;keys.d=gp.axes[0]>.25;}}if(!walk){if(keys.w||keys.arrowup)speed+=24*dt;else if(keys.s||keys.arrowdown)speed-=30*dt;else speed*=Math.pow(.985,dt*60);speed=Math.max(-10,Math.min(48,speed));if(keys[' '])speed*=Math.pow(.94,dt*60);let turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);heading+=turn*dt*(.9+Math.abs(speed)*.035)*Math.sign(speed||1);car.position.x-=Math.sin(heading)*speed*dt;car.position.z-=Math.cos(heading)*speed*dt;car.rotation.y=heading;car.position.x=Math.max(-5.3,Math.min(5.3,car.position.x));}else{speed=0;let move=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);let turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);heading+=turn*dt*1.8;car.position.x-=Math.sin(heading)*move*dt*8;car.position.z-=Math.cos(heading)*move*dt*8}let target,look;if(camMode===0){target=new THREE.Vector3(car.position.x+Math.sin(heading)*8,5.2,car.position.z+Math.cos(heading)*8);look=new THREE.Vector3(car.position.x,1,car.position.z-7)}else if(camMode===1){target=new THREE.Vector3(car.position.x+Math.sin(heading)*.1,2.6,car.position.z+Math.cos(heading)*.1);look=new THREE.Vector3(car.position.x-Math.sin(heading)*10,2.4,car.position.z-Math.cos(heading)*10)}else{target=new THREE.Vector3(car.position.x+Math.sin(heading)*13,10,car.position.z+Math.cos(heading)*13);look=car.position.clone()}camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(look);document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.1)+' km/h';}
 let last=performance.now();function loop(now){let dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 document.getElementById('go').onclick=()=>{started=true;document.getElementById('start').style.display='none';document.getElementById('status').textContent='در حال رانندگی'};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
